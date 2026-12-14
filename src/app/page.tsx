@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { Cat } from "@/components/Cat";
 import { FlipCard } from "@/components/FlipCard";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
@@ -61,18 +62,21 @@ export default function Home() {
 
       <header className="bar">
         <div className="bar__inner container">
-          <a className="bar__name" href="#top">
+          <a className="bar__block bar__brand" href="#top" aria-label="Наверх">
             <Logo />
-            {person.name}
+            <span className="bar__brand-text">
+              <strong>DotNotFact</strong>
+              <span>{person.role}</span>
+            </span>
           </a>
-          <nav className="bar__nav" aria-label="Разделы">
+          <nav className="bar__block bar__nav" aria-label="Разделы">
             {nav.map((n) => (
               <a key={n.href} href={n.href}>
                 {n.label}
               </a>
             ))}
           </nav>
-          <a className="btn btn--small" href={tg}>
+          <a className="bar__block bar__cta" href={tg}>
             Написать
           </a>
         </div>
@@ -80,30 +84,37 @@ export default function Home() {
 
       <main id="top" className="container">
         <section className="hero">
-          <div className="hero__meta hero__in" style={order(0)}>
-            <p className="status">
-              <span className="pulse" aria-hidden="true" />
-              {person.status}
-            </p>
-            <p className="hero__role">{person.role}</p>
-          </div>
-          <h1 className="hero__title">
-            {hero.title.map((line, i) => (
-              <span key={line} className="hero__line hero__in" style={order(i + 1)}>
-                {line}
-              </span>
-            ))}
-          </h1>
-          <p className="hero__lead hero__in" style={order(3)}>
-            {hero.lead}
-          </p>
-          <div className="actions hero__in" style={order(4)}>
-            <a className="btn" href={tg}>
-              Обсудить проект
-            </a>
-            <a className="btn btn--ghost" href="#directions">
-              Что я строю
-            </a>
+          <div className="hero__grid">
+            <div className="hero__about">
+              <p className="status hero__in" style={order(0)}>
+                <span className="pulse" aria-hidden="true" />
+                {person.status}
+              </p>
+              <h1 className="hero__title">
+                {hero.title.map((line, i) => (
+                  <span key={line} className="hero__line hero__in" style={order(i + 1)}>
+                    {line}
+                  </span>
+                ))}
+              </h1>
+              <p className="hero__lead hero__in" style={order(2)}>
+                {hero.lead}
+              </p>
+              <p className="hero__note hero__in" style={order(3)}>
+                {hero.note}
+              </p>
+              <div className="actions hero__in" style={order(4)}>
+                <a className="btn" href={tg}>
+                  Обсудить проект
+                </a>
+                <a className="btn btn--ghost" href="#directions">
+                  Что я строю
+                </a>
+              </div>
+            </div>
+            <div className="hero__pic hero__in" style={order(2)}>
+              <Cat />
+            </div>
           </div>
         </section>
 

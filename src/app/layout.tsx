@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Onest, Unbounded } from "next/font/google";
 import { hero, person } from "@/content";
 import "./globals.css";
+import "./glass.css";
 
 const display = Unbounded({ variable: "--font-display", subsets: ["latin", "cyrillic"], weight: ["500", "700"] });
 const body = Onest({ variable: "--font-body", subsets: ["latin", "cyrillic"] });

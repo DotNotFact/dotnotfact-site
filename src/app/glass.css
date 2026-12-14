@@ -1,0 +1,154 @@
+/* v2 (14.12.2026): стекло, шапка из блоков, hero в две колонки.
+   Токены палитры - в globals.css (чёрно-белая основа + rust/C#/AI). */
+
+.bar__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+/* Стеклянный блок: одна форма на шапку, секции и кнопки */
+.bar__block,
+.glass {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+}
+
+.bar__brand {
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.bar__brand .logo {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
+.bar__brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.bar__brand-text strong {
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+
+.bar__brand-text span {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--font-mono), monospace;
+}
+
+.bar__nav {
+  margin-inline: auto;
+  gap: var(--s1);
+  padding: var(--s1);
+}
+
+.bar__nav a {
+  padding: var(--s1) var(--s3);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 14px;
+  transition:
+    background 160ms steps(2, end),
+    color 160ms steps(2, end);
+}
+
+.bar__nav a:hover,
+.bar__nav a:focus-visible {
+  background: var(--line);
+  color: var(--ink);
+}
+
+.bar__cta {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: transparent;
+  text-decoration: none;
+  font-weight: 600;
+  transition: transform 160ms steps(2, end);
+}
+
+.bar__cta:hover,
+.bar__cta:focus-visible {
+  transform: translateY(-1px);
+}
+
+@media (max-width: 719px) {
+  .bar__nav {
+    display: none;
+  }
+  .bar__brand-text span {
+    display: none;
+  }
+}
+
+/* Hero: текст слева, иллюстрация справа */
+.hero__grid {
+  display: grid;
+  gap: var(--s5);
+  grid-template-columns: 1fr;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+}
+
+.hero__about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  align-items: flex-start;
+}
+
+.hero__note {
+  color: var(--muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 14px;
+}
+
+.hero__pic {
+  display: flex;
+  justify-content: center;
+}
+
+.cat {
+  width: min(320px, 70%);
+  color: var(--ink);
+  animation: cat-float 6s ease-in-out infinite;
+}
+
+@keyframes cat-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat {
+    animation: none;
+  }
+  .bar__nav a,
+  .bar__cta {
+    transition: none;
+  }
+}
