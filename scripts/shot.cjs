@@ -34,7 +34,22 @@ const sections = [
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch();
+  // На этой машине установлен chromium-1255 (не headless_shell): явный путь,
+  // иначе playwright ищет другую сборку и падает.
+  const candidates = [
+    "C:/Users/DotNotFact/AppData/Local/ms-playwright/chromium-1255/chrome-win64/chrome.exe",
+    undefined, // дефолтная сборка playwright на других машинах
+  ];
+  let browser = null;
+  for (const executablePath of candidates) {
+    try {
+      browser = await chromium.launch(executablePath ? { executablePath } : undefined);
+      break;
+    } catch {
+      /* следующая попытка */
+    }
+  }
+  if (!browser) throw new Error("не удалось запустить chromium (ни chromium-1255, ни дефолтный)");
   for (const scheme of ["dark", "light"]) {
     for (const [name, width, height] of sizes) {
       const page = await browser.newPage({ viewport: { width, height }, colorScheme: scheme });

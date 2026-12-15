@@ -4,6 +4,7 @@ import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { Motion } from "@/components/Motion";
 import { PipelineConveyor } from "@/components/PipelineConveyor";
+import { PipelineLoader } from "@/components/PipelineLoader";
 import { ScrollFX } from "@/components/ScrollFX";
 import { TechSlider } from "@/components/TechSlider";
 import { order } from "@/lib/style";
@@ -11,13 +12,17 @@ import { principles } from "@/sections";
 import {
   cta,
   directions,
+  evals,
   faq,
+  harness,
   hero,
   layers,
+  localModels,
   manifesto,
   nav,
   packages,
   person,
+  projects,
   stories,
 } from "@/content";
 
@@ -78,7 +83,7 @@ export default function Home() {
               </a>
             ))}
           </nav>
-          <a className="bar__block bar__cta" href={tg}>
+          <a className="btn bar__cta" href={tg}>
             Написать
           </a>
         </div>
@@ -219,6 +224,96 @@ export default function Home() {
                 </p>
               </article>
             ))}
+          </div>
+        </section>
+
+        <section id="projects" className="section" aria-labelledby="projects-h">
+          <div className="section__head" data-reveal>
+            <h2 id="projects-h" className="h2">
+              Проекты
+            </h2>
+            <p className="section__lead">Код в репозиториях, а не в скриншотах: три системы, которые я содержу.</p>
+          </div>
+          <div className="cards">
+            {projects.map((p, i) => (
+              <article key={p.name} className="card" data-reveal style={order(i % 2)}>
+                <h3>{p.name}</h3>
+                <p className="card__role">{p.role}</p>
+                <p>{p.body}</p>
+                <ul className="card__tags" aria-label="Технологии">
+                  {p.tags.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="evals" className="section" aria-labelledby="evals-h">
+          <div className="section__head" data-reveal>
+            <h2 id="evals-h" className="h2">
+              {evals.title}
+            </h2>
+            <p className="section__lead">{evals.lead}</p>
+          </div>
+          <div className="evals glass" data-reveal>
+            <ul className="evals__nums">
+              {evals.numbers.map((x) => (
+                <li key={x.label}>
+                  <strong>{x.n}</strong>
+                  <span>{x.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="cards">
+            {evals.rules.map((r, i) => (
+              <article key={r.title} className="card" data-reveal style={order(i % 2)}>
+                <h3>{r.title}</h3>
+                <p>{r.body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="models" className="section" aria-labelledby="models-h">
+          <div className="section__head" data-reveal>
+            <h2 id="models-h" className="h2">
+              {localModels.title}
+            </h2>
+            <p className="section__lead">{localModels.lead}</p>
+          </div>
+          <div className="cards">
+            {localModels.facts.map((f, i) => (
+              <article key={f.title} className="card" data-reveal style={order(i % 2)}>
+                <h3>{f.title}</h3>
+                <p>{f.body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="harness" className="section" aria-labelledby="harness-h">
+          <div className="section__head" data-reveal>
+            <h2 id="harness-h" className="h2">
+              {harness.title}
+            </h2>
+            <p className="section__lead">{harness.lead}</p>
+          </div>
+          <div className="harness-panel" data-reveal>
+            <ul className="harness-grid">
+              {harness.blocks.map((b) => (
+                <li key={b.name} className="harness-cell">
+                  <h3>{b.name}</h3>
+                  <p>{b.body}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="harness-agent">
+              Всё это вместе = агент, чьи шаги проверяемы: у каждого этапа есть критерий, лог и цена.
+            </p>
+            <PipelineLoader />
           </div>
         </section>
 

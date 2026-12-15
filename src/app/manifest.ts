@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: hero.lead,
     start_url: person.site,
     display: "standalone",
-    background_color: "#0f0d16",
-    theme_color: "#0f0d16",
+    background_color: "#08080a",
+    theme_color: "#08080a",
     lang: "ru",
     icons: [
       { src: `${person.site}icon.svg`, type: "image/svg+xml", sizes: "any" },

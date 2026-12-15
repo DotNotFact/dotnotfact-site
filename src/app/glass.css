@@ -3,11 +3,12 @@
 
 .bar__inner {
   display: flex;
-  align-items: center;
-  gap: var(--s3);
+  align-items: stretch;
+  gap: var(--s4);
 }
 
-/* Стеклянный блок: одна форма на шапку, секции и кнопки */
+/* Стеклянный блок: одна форма на шапку, секции и кнопки.
+   Все блоки шапки одной высоты (align-items: stretch на .bar__inner). */
 .bar__block,
 .glass {
   display: inline-flex;
@@ -19,6 +20,15 @@
   background: var(--surface);
   -webkit-backdrop-filter: var(--glass);
   backdrop-filter: var(--glass);
+}
+
+/* Фолбэк стекла: без поддержки backdrop-filter блоки получают плотную подложку,
+   текст остаётся читаемым в обеих темах. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bar__block,
+  .glass {
+    background: var(--surface-solid);
+  }
 }
 
 .bar__brand {
@@ -52,7 +62,7 @@
 .bar__nav {
   margin-inline: auto;
   gap: var(--s1);
-  padding: var(--s1);
+  padding: var(--s3);
 }
 
 .bar__nav a {
@@ -72,18 +82,13 @@
   color: var(--ink);
 }
 
+/* Третий блок шапки - кнопка «Написать»: вода-стекло (styles в globals.css),
+   на всю высоту строки, радиус 0.5rem. */
 .bar__cta {
-  color: var(--on-accent);
-  background: var(--accent);
-  border-color: transparent;
-  text-decoration: none;
-  font-weight: 600;
-  transition: transform 160ms steps(2, end);
-}
-
-.bar__cta:hover,
-.bar__cta:focus-visible {
-  transform: translateY(-1px);
+  height: 100%;
+  min-height: 0;
+  padding: 0 var(--s5);
+  border-radius: var(--radius);
 }
 
 @media (max-width: 899px) {
@@ -116,7 +121,7 @@
   align-items: center;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
   .hero__grid {
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   }
@@ -490,7 +495,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .conveyor__block {
+  .conv3d__block {
     animation: none;
   }
   .tech__wave span {
