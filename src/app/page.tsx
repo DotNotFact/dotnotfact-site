@@ -3,6 +3,8 @@ import { FlipCard } from "@/components/FlipCard";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { Motion } from "@/components/Motion";
+import { PipelineConveyor } from "@/components/PipelineConveyor";
+import { TechSlider } from "@/components/TechSlider";
 import { order } from "@/lib/style";
 import {
   cta,
@@ -158,6 +160,26 @@ export default function Home() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section id="pipeline" className="section" aria-labelledby="pipeline-h">
+          <div className="section__head" data-reveal>
+            <h2 id="pipeline-h" className="h2">
+              Как проходит задача
+            </h2>
+            <p className="section__lead">Харнес, а не магия: у каждого этапа проверяемый результат.</p>
+          </div>
+          <PipelineConveyor />
+        </section>
+
+        <section id="tech" className="section" aria-labelledby="tech-h">
+          <div className="section__head" data-reveal>
+            <h2 id="tech-h" className="h2">
+              Чем работаю
+            </h2>
+            <p className="section__lead">Инструменты под задачу; выбор - по замеру, а не по моде.</p>
+          </div>
+          <TechSlider />
         </section>
 
         <section id="practice" className="section" aria-labelledby="practice-h">

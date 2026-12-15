@@ -17,6 +17,8 @@ export const person = {
 export const nav = [
   { href: "#directions", label: "Что строю" },
   { href: "#stack", label: "Как строю" },
+  { href: "#pipeline", label: "Пайплайн" },
+  { href: "#tech", label: "Технологии" },
   { href: "#packages", label: "Как работаем" },
   { href: "#faq", label: "Вопросы" },
 ];
