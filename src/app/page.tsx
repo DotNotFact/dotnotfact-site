@@ -4,6 +4,7 @@ import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { Motion } from "@/components/Motion";
 import { PipelineConveyor } from "@/components/PipelineConveyor";
+import { ScrollFX } from "@/components/ScrollFX";
 import { TechSlider } from "@/components/TechSlider";
 import { order } from "@/lib/style";
 import {
@@ -58,6 +59,7 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Motion />
+      <ScrollFX />
 
       <header className="bar">
         <div className="bar__inner container">
@@ -111,7 +113,7 @@ export default function Home() {
                 </a>
               </div>
             </div>
-            <div className="hero__pic hero__in" style={order(2)}>
+            <div className="hero__pic hero__in" style={order(2)} data-parallax="0.06">
               <Cat />
             </div>
           </div>

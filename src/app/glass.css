@@ -375,3 +375,34 @@
     animation: none;
   }
 }
+
+/* Скролл-эффекты (ScrollFX). reveal-js включается ТОЛЬКО без CSS scroll-driven. */
+html.reveal-js [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 480ms steps(4, end),
+    transform 480ms steps(4, end);
+}
+
+html.reveal-js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+[data-parallax] {
+  transform: translateY(var(--sy, 0px));
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.reveal-js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  [data-parallax] {
+    transform: none;
+  }
+}
