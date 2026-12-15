@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { Icon } from "@/components/Icon";
 import type { Direction } from "@/content";
+import type { CSSVars } from "@/lib/style";
 
 // Карточка направления с обратной стороной: клик в любом месте открывает пример
 // задачи и первый шаг. Обратная сторона раскрывается кругом от точки клика.
@@ -16,8 +17,8 @@ export function FlipCard({ d, i, tg }: { d: Direction; i: number; tg: string }) 
 
   const show = (e: MouseEvent<HTMLButtonElement>) => {
     const card = e.currentTarget.closest("li")?.getBoundingClientRect();
-    // С клавиатуры координат нет (0,0) - раскрываем из центра
-    if (card && e.clientX) setOrigin({ x: `${e.clientX - card.left}px`, y: `${e.clientY - card.top}px` });
+    // Клик с клавиатуры даёт detail = 0 (а не clientX/y = 0): тогда раскрываем из центра.
+    if (card && e.detail > 0) setOrigin({ x: `${e.clientX - card.left}px`, y: `${e.clientY - card.top}px` });
     setOpen(true);
     requestAnimationFrame(() => back.current?.querySelector<HTMLElement>("a, button")?.focus());
   };
@@ -27,11 +28,13 @@ export function FlipCard({ d, i, tg }: { d: Direction; i: number; tg: string }) 
     opener.current?.focus();
   };
 
+  const vars: CSSVars = { "--i": i % 2, "--cx": origin.x, "--cy": origin.y };
+
   return (
     <li
       className={`card card--direction${open ? " is-open" : ""}`}
       data-reveal
-      style={{ "--i": i % 2, "--cx": origin.x, "--cy": origin.y } as CSSProperties}
+      style={vars}
       onKeyDown={(e) => e.key === "Escape" && open && hide()}
     >
       <div className="card__head">

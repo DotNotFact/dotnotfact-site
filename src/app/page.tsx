@@ -1,9 +1,9 @@
-import type { CSSProperties } from "react";
 import { Cat } from "@/components/Cat";
 import { FlipCard } from "@/components/FlipCard";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { Motion } from "@/components/Motion";
+import { order } from "@/lib/style";
 import {
   cta,
   directions,
@@ -50,9 +50,6 @@ const jsonLd = {
     },
   ],
 };
-// Порядковый номер для задержки появления в группе
-const order = (i: number) => ({ "--i": i }) as CSSProperties;
-
 // Одна колонка на всю страницу: шапка, секции и подвал на одних вертикалях.
 export default function Home() {
   return (
