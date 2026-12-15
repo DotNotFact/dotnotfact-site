@@ -22,15 +22,19 @@ export const metadata: Metadata = {
   authors: [{ name: person.name, url: person.site }],
   creator: person.name,
   category: "technology",
-  // Запросы, по которым заказчик ищет такого исполнителя
+  // Запросы, по которым заказчик ищет такого исполнителя (ru + en)
   keywords: [
     "AI-инженер",
+    "Senior AI Engineer",
     "внедрение ИИ в бизнес",
     "RAG база знаний",
     "ИИ-агенты",
+    "AI agents",
     "автоматизация n8n",
     "MCP-сервер",
+    "MCP server",
     "чат-бот с ИИ",
+    "AI chatbot",
     "YandexGPT",
     "GigaChat",
     "LangGraph",
@@ -38,11 +42,24 @@ export const metadata: Metadata = {
     "ASP.NET Core",
     "Next.js",
     "фриланс разработчик ИИ",
+    "AI engineer freelance",
   ],
-  alternates: { canonical: person.site },
+  alternates: {
+    canonical: person.site,
+    // Языковые версии: ru - каноническая, en - та же страница с ?lang=en
+    languages: { ru: person.site, en: `${person.site}?lang=en` },
+  },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   formatDetection: { telephone: false },
-  openGraph: { title, description: hero.lead, locale: "ru_RU", type: "website", url: person.site, images: [og] },
+  openGraph: {
+    title,
+    description: hero.lead,
+    locale: "ru_RU",
+    alternateLocale: ["en_US"],
+    type: "website",
+    url: person.site,
+    images: [og],
+  },
   twitter: { card: "summary_large_image", title, description: hero.lead, images: [og.url] },
 };
 
@@ -56,7 +73,8 @@ export const viewport: Viewport = {
 // Анимации появления включаются в первом кадре отрисовки: если браузер кадры не
 // рисует (фоновая вкладка, экономия энергии), класса нет и текст сразу на месте,
 // а не висит невидимым в начале анимации. Кадр приходит до первого показа - без мигания.
-const motionFlag = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(function(){document.documentElement.classList.add('motion')})`;
+// Там же применяется сохранённая тема (до первой отрисовки - без вспышки чужого цвета).
+const motionFlag = `try{var t=localStorage.getItem('dnf-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){};if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(function(){document.documentElement.classList.add('motion')})`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -2,6 +2,7 @@
 
 import { useRef, useState, type MouseEvent } from "react";
 import { Icon } from "@/components/Icon";
+import { useLang } from "@/i18n";
 import type { Direction } from "@/content";
 import type { CSSVars } from "@/lib/style";
 
@@ -9,6 +10,7 @@ import type { CSSVars } from "@/lib/style";
 // задачи и первый шаг. Обратная сторона раскрывается кругом от точки клика.
 // Кнопка растянута на всю карточку - курсор «рука» там, где клик правда работает.
 export function FlipCard({ d, i, tg }: { d: Direction; i: number; tg: string }) {
+  const { ui } = useLang();
   const [open, setOpen] = useState(false);
   const [origin, setOrigin] = useState({ x: "50%", y: "50%" });
   const back = useRef<HTMLDivElement>(null);
@@ -57,7 +59,7 @@ export function FlipCard({ d, i, tg }: { d: Direction; i: number; tg: string }) 
           <li key={t}>{t}</li>
         ))}
         <li className="card__hint" aria-hidden="true">
-          Пример задачи <span>→</span>
+          {ui.hintExample} <span>→</span>
         </li>
       </ul>
 
@@ -67,21 +69,21 @@ export function FlipCard({ d, i, tg }: { d: Direction; i: number; tg: string }) 
         className="card__open"
         aria-expanded={open}
         aria-controls={id}
-        aria-label={`Пример задачи: ${d.title}`}
+        aria-label={`${ui.exampleLabel}: ${d.title}`}
         onClick={show}
       />
 
       <div ref={back} id={id} className="card__back" inert={!open} onClick={toggleBody}>
-        <p className="card__label">Пример задачи</p>
+        <p className="card__label">{ui.exampleLabel}</p>
         <p>{d.example}</p>
-        <p className="card__label">Первый шаг</p>
+        <p className="card__label">{ui.firstStep}</p>
         <p>{d.start}</p>
         <div className="card__back-actions">
           <a className="btn btn--small" href={tg}>
-            Обсудить
+            {ui.discuss}
           </a>
           <button type="button" className="btn btn--small btn--ghost" onClick={hide}>
-            Назад
+            {ui.back}
           </button>
         </div>
       </div>

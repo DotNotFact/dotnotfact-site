@@ -25,12 +25,12 @@
   --glow-b: rgb(14 116 144 / 0.12);
   --glow-c: rgb(104 33 122 / 0.1);
   /* Вода-стекло кнопок (структура kage #cards: radial-слои + mix-blend-mode).
-     Альфы light снижены 15.12: пик хайлайта под белым текстом давал ~4.4:1
-     вместо AA 4.5 (ревью-итерация 3). */
+     Альфы подняты 15.12 (владелец п.3: вода должна быть видна на ВСЕХ кнопках,
+     а не «ни на 1%»): пик хайлайта остаётся у углов, центр с текстом не слепнет. */
   --scrim: rgb(10 10 12 / 0.55);
-  --water-a: rgb(255 255 255 / 0.26);
-  --water-b: rgb(255 205 180 / 0.22);
-  --water-g: rgb(255 255 255 / 0.55);
+  --water-a: rgb(255 255 255 / 0.5);
+  --water-b: rgb(255 205 180 / 0.46);
+  --water-g: rgb(255 255 255 / 0.7);
   --dot: rgb(16 16 16 / 0.1);
   /* Геометрия: маленький радиус (0.5rem), сетка 4px */
   --radius: 8px;
@@ -49,8 +49,6 @@
   --pad: 22px;
   --gap: 16px;
   --glass: blur(14px) saturate(120%);
-  /* Шаг чанкового скролла (ScrollFX): ~48px при 16px base */
-  --scroll-step: 3rem;
   color-scheme: light;
 }
 
@@ -78,9 +76,9 @@
     --glow-b: rgb(34 211 238 / 0.1);
     --glow-c: rgb(180 120 198 / 0.12);
     --scrim: rgb(4 4 6 / 0.6);
-    --water-a: rgb(255 255 255 / 0.2);
-    --water-b: rgb(245 83 29 / 0.38);
-    --water-g: rgb(255 255 255 / 0.1);
+    --water-a: rgb(255 255 255 / 0.3);
+    --water-b: rgb(245 83 29 / 0.5);
+    --water-g: rgb(255 255 255 / 0.22);
     --dot: rgb(244 244 240 / 0.07);
     color-scheme: dark;
   }
@@ -108,9 +106,9 @@
   --glow-a: rgb(245 83 29 / 0.18);
   --glow-b: rgb(34 211 238 / 0.1);
   --glow-c: rgb(180 120 198 / 0.12);
-  --water-a: rgb(255 255 255 / 0.2);
-  --water-b: rgb(245 83 29 / 0.38);
-  --water-g: rgb(255 255 255 / 0.1);
+  --water-a: rgb(255 255 255 / 0.3);
+  --water-b: rgb(245 83 29 / 0.5);
+  --water-g: rgb(255 255 255 / 0.22);
   --dot: rgb(244 244 240 / 0.07);
   color-scheme: dark;
 }
@@ -585,6 +583,23 @@ a {
   margin-top: 32px;
 }
 
+/* Тихая ссылка рядом с кнопкой (почта в CTA): не кнопка, а строка-ссылка
+   (владелец 15.12 п.11: меньше лишних кнопок). */
+.link-quiet {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 8px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link-quiet:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 /* ── Кнопки «вода-стекло» ────────────────────────────────────────────────
    Структура по kage #cards: радиус 0.5rem, градиент основы, два radial-слоя
    воды с mix-blend-mode: screen и «дыхание» (swell + pulse). */
@@ -616,7 +631,7 @@ a {
     box-shadow 0.2s ease;
 }
 
-/* Вода: два радиальных слоя у углов (центр с текстом не осветляется -
+/* Вода: три радиальных слоя у углов (центр с текстом не осветляется -
    контраст white-текста держится на базе градиента), blend screen, дыхание */
 .btn::before {
   content: "";
@@ -625,8 +640,9 @@ a {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(40% 50% at 10% 10%, var(--water-a), transparent 70%),
-    radial-gradient(45% 55% at 90% 90%, var(--water-b), transparent 72%);
+    radial-gradient(42% 52% at 8% 8%, var(--water-a), transparent 70%),
+    radial-gradient(48% 58% at 92% 92%, var(--water-b), transparent 72%),
+    radial-gradient(34% 44% at 86% 10%, var(--water-a), transparent 76%);
   mix-blend-mode: screen;
   animation:
     water-swell 6.5s ease-in-out infinite alternate,
@@ -640,6 +656,56 @@ a {
 
 .btn:hover::before {
   animation-duration: 3.2s, 2.4s;
+}
+
+/* Бликовое свечение по hover/focus: светлая полоса проходит по кнопке
+   (gradient-sweep в духе kage) - вода дышит, блик проходит. */
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.38) 50%, transparent 60%);
+  background-size: 250% 100%;
+  background-position: 130% 0;
+  background-repeat: no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition:
+    background-position 0.7s ease,
+    opacity 0.3s ease;
+}
+
+.btn:hover::after,
+.btn:focus-visible::after {
+  opacity: 1;
+  background-position: -30% 0;
+}
+
+/* Рябь от точки клика (SiteFX): круг раскрывается и гаснет. */
+.ripple {
+  position: absolute;
+  z-index: 2;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0.16) 55%, transparent 70%);
+  mix-blend-mode: screen;
+  transform: scale(0);
+  animation: ripple 0.65s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes ripple {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ripple {
+    display: none;
+  }
 }
 
 @keyframes water-swell {
@@ -867,19 +933,46 @@ html.motion .hero__in {
 }
 
 .card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   grid-row: span 3;
   grid-template-rows: subgrid;
   row-gap: 12px;
   padding: var(--pad);
-  background: var(--surface);
+  /* Плотная полупрозрачная подложка ВМЕСТО backdrop-filter: blur(14px) на
+     ~30 карточках - главный источник лагов при прокрутке (владелец 15.12 п.5).
+     Настоящее стекло осталось у шапки и .glass-панелей (их мало). */
+  background: color-mix(in srgb, var(--surface-solid) 82%, transparent);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  backdrop-filter: blur(14px);
   transition:
     border-color 0.3s ease,
     transform 0.3s ease,
     box-shadow 0.3s ease;
+}
+
+/* Вода на карточках (владелец 15.12 п.11: стиль воды - ко всем стекло-блокам).
+   На карточках вода появляется на hover: анимируется только наведённая карточка,
+   прокрутка не платит за тридцать breathe-слоёв. */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(45% 55% at 10% 10%, var(--water-a), transparent 70%),
+    radial-gradient(50% 60% at 90% 90%, var(--water-b), transparent 72%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.card:hover::before,
+.card:focus-within::before {
+  opacity: 1;
 }
 
 .card:hover {
@@ -1537,6 +1630,110 @@ html {
   .pl__dot {
     animation: none;
     border-color: var(--accent);
+    background: var(--accent);
+  }
+}
+
+/* ── Карточки проектов (владелец 15.12 п.8): обложка, роль, суть, теги ────
+   Четыре ряда подсетки: обложка, заголовок с ролью, текст, теги. Обратная
+   сторона - тот же toggle-паттерн, что у directions/stack. */
+.card--project {
+  grid-row: span 4;
+  row-gap: 12px;
+}
+
+.card--project > * {
+  grid-column: 1;
+}
+
+.card--project > :nth-child(1) {
+  grid-row: 1;
+}
+
+.card--project > :nth-child(2) {
+  grid-row: 2;
+}
+
+.card--project > :nth-child(3) {
+  grid-row: 3;
+}
+
+.card--project > :nth-child(4) {
+  grid-row: 4;
+}
+
+.project__art {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--bg) 55%, var(--surface-solid));
+}
+
+/* Мини-пайплайн personal-wiki: четыре точки загораются по очереди, полоса
+   прочерчивается - задача -> скилл -> verify -> релиз. */
+.minipl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-basis: 100%;
+  margin-top: 10px;
+}
+
+.minipl__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+  animation: minipl 4.8s linear infinite;
+  animation-delay: calc(var(--i, 0) * 0.6s);
+}
+
+.minipl__line {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.minipl__line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--accent));
+  transform: translateX(-100%);
+  animation: minipl-sweep 4.8s linear infinite;
+}
+
+@keyframes minipl {
+  0%,
+  15% {
+    background: var(--line);
+  }
+  25%,
+  55% {
+    background: var(--accent);
+  }
+  65%,
+  100% {
+    background: var(--line);
+  }
+}
+
+@keyframes minipl-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .minipl__dot,
+  .minipl__line::after {
+    animation: none;
+  }
+  .minipl__dot {
     background: var(--accent);
   }
 }

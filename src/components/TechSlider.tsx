@@ -6,19 +6,13 @@
 // закрывают. При reduced-motion лента статична и прокручивается вручную.
 
 import { useEffect, useRef, useState } from "react";
-import { techStack, type Tech } from "@/sections";
+import { useLang } from "@/i18n";
+import type { Tech } from "@/sections";
 
-const WAVE = ["агенты", "харнес", "evals", "доказательства", "очереди"];
-
-const GROUP_WORD: Record<Tech["group"], string> = {
-  frontend: "фронтенд",
-  backend: "бэкенд",
-  ai: "ИИ",
-  infra: "инфраструктура",
-  process: "практика",
-};
-
-export function TechSlider() {
+// Стек приходит пропом из page.tsx: там выбирается словарь ru/en, чтобы лента
+// переключалась языком вместе со страницей.
+export function TechSlider({ techStack }: { techStack: Tech[] }) {
+  const { ui } = useLang();
   const [open, setOpen] = useState<Tech | null>(null);
   const [paused, setPaused] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -59,7 +53,7 @@ export function TechSlider() {
   return (
     <div className="tech" data-reveal>
       <div className="tech__wave" aria-hidden="true">
-        {WAVE.map((w, i) => (
+        {ui.wave.map((w, i) => (
           <span key={w} style={{ animationDelay: `${i * -0.9}s` }}>
             {w}
           </span>
@@ -68,7 +62,7 @@ export function TechSlider() {
 
       <div
         className={`tech__strip${paused ? " is-paused" : ""}`}
-        aria-label="Технологии и практики: бесконечная лента; клик открывает описание"
+        aria-label={ui.stripAria}
       >
         <div className="tech__marquee">
           {chips(false)}
@@ -89,13 +83,13 @@ export function TechSlider() {
               ref={closeRef}
               type="button"
               className="tech__popup-close"
-              aria-label="Закрыть"
+              aria-label={ui.close}
               onClick={close}
             >
               ×
             </button>
             <strong className={`tech__name tech__name--${open.group}`}>{open.name}</strong>
-            <span className="tech__group">{GROUP_WORD[open.group]}</span>
+            <span className="tech__group">{ui.groups[open.group]}</span>
             <p>{open.note}</p>
           </div>
         </div>

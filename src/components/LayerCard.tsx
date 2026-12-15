@@ -2,6 +2,7 @@
 
 import { useRef, useState, type MouseEvent } from "react";
 import { Icon } from "@/components/Icon";
+import { useLang } from "@/i18n";
 import type { Layer } from "@/content";
 import type { CSSVars } from "@/lib/style";
 
@@ -10,6 +11,7 @@ import type { CSSVars } from "@/lib/style";
 // закрыть (кнопка «Назад» остаётся, но не обязательна). Обратная сторона
 // раскрывается кругом от точки клика.
 export function LayerCard({ l, i }: { l: Layer; i: number }) {
+  const { ui } = useLang();
   const [open, setOpen] = useState(false);
   const [origin, setOrigin] = useState({ x: "50%", y: "50%" });
   const back = useRef<HTMLDivElement>(null);
@@ -53,7 +55,7 @@ export function LayerCard({ l, i }: { l: Layer; i: number }) {
       <p>{l.body}</p>
       <ul className="card__tags" aria-label="Технологии">
         <li className="card__hint" aria-hidden="true">
-          Как устроено <span>→</span>
+          {ui.hintHow} <span>→</span>
         </li>
       </ul>
 
@@ -63,12 +65,12 @@ export function LayerCard({ l, i }: { l: Layer; i: number }) {
         className="card__open"
         aria-expanded={open}
         aria-controls={id}
-        aria-label={`Как устроено: ${l.title}`}
+        aria-label={`${ui.howLabel}: ${l.title}`}
         onClick={show}
       />
 
       <div ref={back} id={id} className="card__back" inert={!open} onClick={toggleBody}>
-        <p className="card__label">Как устроено</p>
+        <p className="card__label">{ui.howLabel}</p>
         <p>{l.detail}</p>
         <ul className="card__tags" aria-label="Технологии">
           {l.tech.map((t) => (
@@ -77,7 +79,7 @@ export function LayerCard({ l, i }: { l: Layer; i: number }) {
         </ul>
         <div className="card__back-actions">
           <button type="button" className="btn btn--small btn--ghost" onClick={hide}>
-            Назад
+            {ui.back}
           </button>
         </div>
       </div>

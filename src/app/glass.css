@@ -24,6 +24,9 @@
   box-shadow:
     0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent),
     0 8px 24px -12px color-mix(in srgb, var(--ink) 22%, transparent);
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 /* Фолбэк стекла: без поддержки backdrop-filter блоки получают плотную подложку,
@@ -37,7 +40,7 @@
 
 /* Вода на самих островках header (владелец 15.12: вода - на островках, а кнопки
    навигации внутри имеют свою уникальную анимацию). Слой воды как у .btn:
-   два radial-градиента + mix-blend-mode screen + дыхание; reduced-motion глушит. */
+   radial-градиенты + mix-blend-mode screen + дыхание; reduced-motion глушит. */
 .bar__block {
   position: relative;
   overflow: hidden;
@@ -64,6 +67,51 @@
   }
 }
 
+/* Палитра шапки над стекло-блоками (владелец 15.12 п.2): когда парящий остров
+   наезжает на стеклянный блок, подложки островков становятся плотнее, тень
+   глубже, текст контрастнее - текст и блоки не сливаются. Класс вешает SiteFX. */
+.bar--over .bar__block {
+  background: color-mix(in srgb, var(--surface-solid) 92%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 22%, var(--line));
+  box-shadow:
+    0 2px 6px color-mix(in srgb, var(--ink) 16%, transparent),
+    0 16px 36px -14px color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.bar--over .bar__brand-text span {
+  color: var(--text);
+}
+
+/* Вода на всех стекло-панелях секций (владелец 15.12 п.11: стиль воды - ко
+   всем стекло-блокам). Панелей мало (манифест, принципы, evals, popup) -
+   можно позволить себе постоянное дыхание. */
+.glass {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(45% 55% at 10% 10%, var(--water-a), transparent 70%),
+    radial-gradient(50% 60% at 90% 90%, var(--water-b), transparent 72%);
+  mix-blend-mode: screen;
+  animation:
+    water-swell 8s ease-in-out infinite alternate,
+    water-pulse 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass::before {
+    animation: none;
+  }
+}
+
 .bar__brand {
   text-decoration: none;
   color: var(--ink);
@@ -81,15 +129,19 @@
   line-height: 1.15;
 }
 
+/* Текст шапки: крупнее и строго в одну строку (владелец 15.12 п.2: «чтобы текст
+   не переходил на след строку и оставался в блоке, а также font больше»). */
 .bar__brand-text strong {
-  font-size: 13px;
+  font-size: 15px;
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .bar__brand-text span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   font-family: var(--font-mono), monospace;
+  white-space: nowrap;
 }
 
 .bar__nav {
@@ -103,7 +155,8 @@
   border-radius: var(--radius);
   color: var(--text);
   text-decoration: none;
-  font-size: 13px;
+  font-size: 14px;
+  white-space: nowrap;
   /* Своя уникальная анимация кнопок внутри островка (не вода): градиентный
      sweep по hover/focus + мягкий сдвиг; reduced-motion отключает переход. */
   position: relative;
@@ -116,6 +169,24 @@
     background-position 0.6s ease,
     background 160ms steps(2, end),
     color 160ms steps(2, end);
+}
+
+/* Капля воды следует за курсором (SiteFX пишет --mx/--my): своя анимация
+   навигации, отличная от воды островка и от sweep-блика. */
+.bar__nav a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(56px 36px at var(--mx, 50%) var(--my, 50%), var(--water-a), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.bar__nav a:hover::before,
+.bar__nav a:focus-visible::before {
+  opacity: 1;
 }
 
 .bar__nav a:hover,
@@ -140,6 +211,44 @@
   padding: 0 var(--s4);
   border-radius: var(--radius);
   font-size: 14px;
+}
+
+/* Органы управления темы и языка - островок шапки с двумя контролами. */
+.bar__controls {
+  gap: var(--s1);
+  padding: var(--s1);
+}
+
+.bar__ctrl {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.bar__ctrl:hover {
+  color: var(--accent);
+  border-color: var(--line);
+}
+
+.bar__ctrl svg {
+  width: 18px;
+  height: 18px;
+}
+
+.bar__ctrl--lang {
+  width: auto;
+  padding: 0 10px;
+  font: 600 12px var(--font-mono), monospace;
+  letter-spacing: 0.04em;
 }
 
 @media (max-width: 899px) {
@@ -646,13 +755,15 @@
   }
 }
 
-/* Скролл-эффекты (ScrollFX). reveal-js включается ТОЛЬКО без CSS scroll-driven. */
+/* Скролл-эффекты (ScrollFX). reveal-js включается ТОЛЬКО без CSS scroll-driven.
+   Плавная кривая вместо steps(4, end): ступенчатый transition читался как рывок
+   и лаг (владелец 15.12 п.5). */
 html.reveal-js [data-reveal] {
   opacity: 0;
   transform: translateY(18px);
   transition:
-    opacity 480ms steps(4, end),
-    transform 480ms steps(4, end);
+    opacity 480ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 480ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 html.reveal-js [data-reveal].is-in {

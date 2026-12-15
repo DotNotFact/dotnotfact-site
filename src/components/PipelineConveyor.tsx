@@ -2,18 +2,20 @@
 // Пол наклонён, блоки едут по ленте и остаются «стоящими» (контр-поворот),
 // шлюз CI стоит вертикально. Не стекло (требование владельца): плотная панель.
 // Движение - CSS; при reduced-motion блоки стоят на местах.
+// Этапы приходят пропом из page.tsx (выборка словаря ru/en).
 import type { CSSVars } from "@/lib/style";
-import { pipelineStages } from "@/sections";
 
 const BLOCKS = 8;
 
-export function PipelineConveyor() {
+type Stage = { title: string; body: string };
+
+export function PipelineConveyor({ stages, aria }: { stages: readonly Stage[]; aria: string }) {
   return (
     <div className="conveyor" data-reveal>
       <div
         className="conv3d"
         role="img"
-        aria-label="Трёхмерный конвейер пайплайна разработки: блоки задач едут по ленте через шлюз проверки"
+        aria-label={aria}
       >
         <div className="conv3d__scene" aria-hidden="true">
           <div className="conv3d__floor" />
@@ -37,7 +39,7 @@ export function PipelineConveyor() {
       </div>
 
       <ol className="conv-legend">
-        {pipelineStages.map((s, i) => (
+        {stages.map((s, i) => (
           <li key={s.title}>
             <b>{String(i + 1).padStart(2, "0")}</b>
             <span className="conv-legend__title">{s.title}</span>
