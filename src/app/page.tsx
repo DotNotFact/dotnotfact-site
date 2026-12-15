@@ -1,6 +1,6 @@
 import { Cat } from "@/components/Cat";
 import { FlipCard } from "@/components/FlipCard";
-import { Icon } from "@/components/Icon";
+import { LayerCard } from "@/components/LayerCard";
 import { Logo } from "@/components/Logo";
 import { Motion } from "@/components/Motion";
 import { PipelineConveyor } from "@/components/PipelineConveyor";
@@ -152,20 +152,7 @@ export default function Home() {
           </div>
           <ul className="cards">
             {layers.map((l, i) => (
-              <li key={l.title} className="card card--layer" data-reveal style={order(i % 2)}>
-                <div className="card__head">
-                  <span className="card__icon">
-                    <Icon name={l.icon} />
-                  </span>
-                  <h3>{l.title}</h3>
-                </div>
-                <p>{l.body}</p>
-                <ul className="card__tags" aria-label="Технологии">
-                  {l.tech.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
-              </li>
+              <LayerCard key={l.title} l={l} i={i} />
             ))}
           </ul>
         </section>
@@ -370,7 +357,7 @@ export default function Home() {
 
         <footer className="foot">
           <span>
-            © 2026 {person.name} · {person.place}
+            © 2026 {person.name} · сделано на своём харнесе
           </span>
           <a href={`https://github.com/${person.github}`} rel="me">
             GitHub

@@ -35,6 +35,35 @@
   }
 }
 
+/* Вода на самих островках header (владелец 15.12: вода - на островках, а кнопки
+   навигации внутри имеют свою уникальную анимацию). Слой воды как у .btn:
+   два radial-градиента + mix-blend-mode screen + дыхание; reduced-motion глушит. */
+.bar__block {
+  position: relative;
+  overflow: hidden;
+}
+
+.bar__block::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(50% 60% at 12% 10%, var(--water-a), transparent 70%),
+    radial-gradient(55% 65% at 88% 90%, var(--water-b), transparent 72%);
+  mix-blend-mode: screen;
+  animation:
+    water-swell 7s ease-in-out infinite alternate,
+    water-pulse 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar__block::before {
+    animation: none;
+  }
+}
+
 .bar__brand {
   text-decoration: none;
   color: var(--ink);
@@ -75,15 +104,32 @@
   color: var(--text);
   text-decoration: none;
   font-size: 14px;
+  /* Своя уникальная анимация кнопок внутри островка (не вода): градиентный
+     sweep по hover/focus + мягкий сдвиг; reduced-motion отключает переход. */
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(115deg, transparent 35%, var(--water-a) 50%, transparent 65%);
+  background-size: 220% 100%;
+  background-position: 120% 0;
+  background-repeat: no-repeat;
   transition:
+    background-position 0.6s ease,
     background 160ms steps(2, end),
     color 160ms steps(2, end);
 }
 
 .bar__nav a:hover,
 .bar__nav a:focus-visible {
-  background: var(--line);
+  background-color: var(--line);
+  background-position: -20% 0;
   color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar__nav a {
+    transition: none;
+    background-image: none;
+  }
 }
 
 /* Третий блок шапки - кнопка «Написать»: вода-стекло (styles в globals.css),

@@ -28,6 +28,13 @@ export function FlipCard({ d, i, tg }: { d: Direction; i: number; tg: string }) 
     opener.current?.focus();
   };
 
+  // Повторный клик по блоку закрывает (владелец 15.12, пункт 8): клик по
+  // действиям обратной стороны не считается кликом по блоку.
+  const toggleBody = (e: MouseEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest("button, a")) return;
+    hide();
+  };
+
   const vars: CSSVars = { "--i": i % 2, "--cx": origin.x, "--cy": origin.y };
 
   return (
@@ -64,7 +71,7 @@ export function FlipCard({ d, i, tg }: { d: Direction; i: number; tg: string }) 
         onClick={show}
       />
 
-      <div ref={back} id={id} className="card__back" inert={!open}>
+      <div ref={back} id={id} className="card__back" inert={!open} onClick={toggleBody}>
         <p className="card__label">Пример задачи</p>
         <p>{d.example}</p>
         <p className="card__label">Первый шаг</p>
