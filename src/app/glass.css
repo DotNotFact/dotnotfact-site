@@ -466,3 +466,52 @@ html.reveal-js [data-reveal].is-in {
     transform: none;
   }
 }
+
+/* ── Раскрывающиеся блоки (details) в стеклянной секции ── */
+.facts {
+  display: flex;
+  flex-direction: column;
+  padding: var(--s2) var(--s4);
+}
+
+.facts__item {
+  border-bottom: 1px solid var(--line);
+  padding: var(--s3) 0;
+}
+
+.facts__item:last-child {
+  border-bottom: 0;
+}
+
+.facts__item summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 600;
+  list-style: none;
+}
+
+.facts__item summary::-webkit-details-marker {
+  display: none;
+}
+
+.facts__item summary::before {
+  content: "›";
+  display: inline-block;
+  width: 1.2em;
+  color: var(--accent);
+  transition: transform 160ms steps(2, end);
+}
+
+.facts__item[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.facts__item p {
+  margin: var(--s2) 0 0 1.2em;
+  color: var(--muted);
+}
+
+.facts__item summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

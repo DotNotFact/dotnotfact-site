@@ -7,6 +7,7 @@ import { PipelineConveyor } from "@/components/PipelineConveyor";
 import { ScrollFX } from "@/components/ScrollFX";
 import { TechSlider } from "@/components/TechSlider";
 import { order } from "@/lib/style";
+import { principles } from "@/sections";
 import {
   cta,
   directions,
@@ -182,6 +183,23 @@ export default function Home() {
             <p className="section__lead">Инструменты под задачу; выбор - по замеру, а не по моде.</p>
           </div>
           <TechSlider />
+        </section>
+
+        <section id="principles" className="section" aria-labelledby="principles-h">
+          <div className="section__head" data-reveal>
+            <h2 id="principles-h" className="h2">
+              Принципы
+            </h2>
+            <p className="section__lead">Шесть правил, по которым принимаются решения - открой любое.</p>
+          </div>
+          <div className="facts glass" data-reveal>
+            {principles.map((p) => (
+              <details key={p.title} className="facts__item">
+                <summary>{p.title}</summary>
+                <p>{p.body}</p>
+              </details>
+            ))}
+          </div>
         </section>
 
         <section id="practice" className="section" aria-labelledby="practice-h">
