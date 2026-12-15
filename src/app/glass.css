@@ -82,7 +82,7 @@
 }
 
 .bar__brand-text strong {
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: 0.02em;
 }
 
@@ -99,11 +99,11 @@
 }
 
 .bar__nav a {
-  padding: var(--s1) var(--s3);
-  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+  border-radius: var(--radius);
   color: var(--text);
   text-decoration: none;
-  font-size: 14px;
+  font-size: 13px;
   /* Своя уникальная анимация кнопок внутри островка (не вода): градиентный
      sweep по hover/focus + мягкий сдвиг; reduced-motion отключает переход. */
   position: relative;
@@ -137,8 +137,9 @@
 .bar__cta {
   height: 100%;
   min-height: 0;
-  padding: 0 var(--s5);
+  padding: 0 var(--s4);
   border-radius: var(--radius);
+  font-size: 14px;
 }
 
 @media (max-width: 899px) {
@@ -442,10 +443,12 @@
 .tech__wave {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--s2) var(--s4);
   font: 600 clamp(20px, 3vw, 34px) / 1.1 var(--font-display), sans-serif;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .tech__wave span {
@@ -460,29 +463,60 @@
   color: var(--ai);
 }
 
+/* Змейка: слова идут по петле (вверх-вбок-вниз), а не просто прыгают */
 @keyframes wave {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(5px, -7px);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translate(0, -11px);
+  }
+  75% {
+    transform: translate(-5px, -7px);
   }
 }
 
+/* Бесконечная лента: marquee дублирует чипы и циклично едет влево;
+   клик по чипу ставит ленту на паузу (is-paused) и открывает popup. */
 .tech__strip {
+  overflow: hidden;
+  padding-bottom: var(--s2);
+}
+
+.tech__strip.is-paused .tech__marquee {
+  animation-play-state: paused;
+}
+
+/* Наведение/фокус внутри ленты останавливает marquee - клик по движущейся
+   цели невозможен, поэтому лента замирает под курсором (владелец 15.12 п.11:
+   клик останавливает слайдер и открывает popup). */
+.tech__strip:hover .tech__marquee,
+.tech__strip:focus-within .tech__marquee {
+  animation-play-state: paused;
+}
+
+.tech__marquee {
   display: flex;
   gap: var(--s2);
-  overflow-x: auto;
-  padding-bottom: var(--s2);
-  scrollbar-width: thin;
+  width: max-content;
+  animation: marquee 90s linear infinite;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 .tech__chip {
   flex-shrink: 0;
   padding: var(--s2) var(--s3);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
   font: 500 13px var(--font-mono), monospace;
@@ -498,25 +532,8 @@
   color: var(--ink);
 }
 
-.tech__chip[aria-selected="true"] {
-  border-color: var(--accent);
-  color: var(--ink);
-  background: var(--bg);
-}
-
-.tech__chip--ai[aria-selected="true"] {
-  border-color: var(--ai);
-}
-
-.tech__chip--backend[aria-selected="true"] {
-  border-color: var(--cs);
-}
-
-.tech__detail {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s1);
-  max-width: 52ch;
+.tech__chip--process {
+  border-style: dashed;
 }
 
 .tech__name {
@@ -535,6 +552,14 @@
   color: var(--accent);
 }
 
+.tech__name--infra {
+  color: var(--muted);
+}
+
+.tech__name--process {
+  color: var(--ok);
+}
+
 .tech__group {
   color: var(--muted);
   font: 12px var(--font-mono), monospace;
@@ -542,9 +567,68 @@
   letter-spacing: 0.06em;
 }
 
-.tech__detail p {
+/* Popup описания технологии (клик по ленте останавливает ленту) */
+.tech__popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--s4);
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.tech__popup {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  width: 100%;
+  max-width: 480px;
+  padding: var(--s5);
+}
+
+.tech__popup p {
   margin: 0;
   color: var(--text);
+}
+
+.tech__popup-close {
+  position: absolute;
+  top: var(--s2);
+  right: var(--s2);
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Манифест: стеклянный блок с SVG-иконкой (владелец 15.12, пункт 7) */
+.manifesto {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s5);
+  padding: var(--s6);
+}
+
+.manifesto__icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.manifesto__note {
+  margin: var(--s3) 0 0;
+  font: 500 13px var(--font-mono), monospace;
+  color: var(--muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -553,6 +637,12 @@
   }
   .tech__wave span {
     animation: none;
+  }
+  .tech__marquee {
+    animation: none;
+  }
+  .tech__strip {
+    overflow-x: auto;
   }
 }
 

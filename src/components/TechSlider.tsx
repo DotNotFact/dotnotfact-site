@@ -1,24 +1,60 @@
 "use client";
 
-// Tech-slider: сверху волна коротких слов, снизу лента технологий.
-// Выбранная технология раскрывается карточкой (aria-live). Волна - CSS,
-// при reduced-motion стоит на месте. Группы красятся акцентами палитры.
+// Tech-slider (владелец 15.12, пункт 11): сверху змейка слов по центру, снизу
+// бесконечная лента технологий и практик (~100). Клик по объекту ленты
+// ОСТАНАВЛИВАЕТ ленту и открывает popup с описанием технологии; Esc/клик мимо
+// закрывают. При reduced-motion лента статична и прокручивается вручную.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { techStack, type Tech } from "@/sections";
 
-const WAVE = ["агенты", "харнес", "evals", "доказательства"];
+const WAVE = ["агенты", "харнес", "evals", "доказательства", "очереди"];
 
 const GROUP_WORD: Record<Tech["group"], string> = {
   frontend: "фронтенд",
   backend: "бэкенд",
   ai: "ИИ",
   infra: "инфраструктура",
+  process: "практика",
 };
 
 export function TechSlider() {
-  const [active, setActive] = useState(0);
-  const tech = techStack[active];
+  const [open, setOpen] = useState<Tech | null>(null);
+  const [paused, setPaused] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  const close = () => {
+    setOpen(null);
+    setPaused(false);
+  };
+
+  // Esc закрывает popup; фокус уходит на кнопку закрытия.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKey);
+    closeRef.current?.focus();
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const chips = (dup: boolean) =>
+    techStack.map((t) => (
+      <button
+        key={`${dup ? "d" : "o"}-${t.name}`}
+        type="button"
+        className={`tech__chip tech__chip--${t.group}`}
+        aria-hidden={dup || undefined}
+        tabIndex={dup ? -1 : undefined}
+        onClick={() => {
+          setPaused(true);
+          setOpen(t);
+        }}
+      >
+        {t.name}
+      </button>
+    ));
 
   return (
     <div className="tech" data-reveal>
@@ -30,26 +66,40 @@ export function TechSlider() {
         ))}
       </div>
 
-      <div className="tech__strip" role="tablist" aria-label="Технологии">
-        {techStack.map((t, i) => (
-          <button
-            key={t.name}
-            type="button"
-            role="tab"
-            aria-selected={i === active}
-            className={`tech__chip tech__chip--${t.group}`}
-            onClick={() => setActive(i)}
-          >
-            {t.name}
-          </button>
-        ))}
+      <div
+        className={`tech__strip${paused ? " is-paused" : ""}`}
+        aria-label="Технологии и практики: бесконечная лента; клик открывает описание"
+      >
+        <div className="tech__marquee">
+          {chips(false)}
+          {chips(true)}
+        </div>
       </div>
 
-      <div className="tech__detail glass" aria-live="polite">
-        <strong className={`tech__name tech__name--${tech.group}`}>{tech.name}</strong>
-        <span className="tech__group">{GROUP_WORD[tech.group]}</span>
-        <p>{tech.note}</p>
-      </div>
+      {open && (
+        <div className="tech__popup-backdrop" onClick={close}>
+          <div
+            className="tech__popup glass"
+            role="dialog"
+            aria-modal="true"
+            aria-label={open.name}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              ref={closeRef}
+              type="button"
+              className="tech__popup-close"
+              aria-label="Закрыть"
+              onClick={close}
+            >
+              ×
+            </button>
+            <strong className={`tech__name tech__name--${open.group}`}>{open.name}</strong>
+            <span className="tech__group">{GROUP_WORD[open.group]}</span>
+            <p>{open.note}</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

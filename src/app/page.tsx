@@ -126,10 +126,23 @@ export default function Home() {
         </section>
 
         <section className="section" aria-labelledby="manifesto-h" data-reveal>
-          <h2 id="manifesto-h" className="h2">
-            {manifesto.title}
-          </h2>
-          <p className="lead">{manifesto.body}</p>
+          <div className="manifesto glass">
+            <svg className="manifesto__icon" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" strokeWidth="2" />
+              <circle cx="24" cy="24" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
+              <circle cx="24" cy="24" r="2.5" fill="currentColor" />
+              <path d="M24 2v8M24 38v8M2 24h8M38 24h8" stroke="currentColor" strokeWidth="2" />
+            </svg>
+            <div>
+              <h2 id="manifesto-h" className="h2">
+                {manifesto.title}
+              </h2>
+              <p className="lead">{manifesto.body}</p>
+              <p className="manifesto__note">
+                процесс &gt; демо: критерии, гейты и логи вместо «поверьте мне»
+              </p>
+            </div>
+          </div>
         </section>
 
         <section id="directions" className="section" aria-labelledby="directions-h">

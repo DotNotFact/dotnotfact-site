@@ -27,6 +27,7 @@
   /* Вода-стекло кнопок (структура kage #cards: radial-слои + mix-blend-mode).
      Альфы light снижены 15.12: пик хайлайта под белым текстом давал ~4.4:1
      вместо AA 4.5 (ревью-итерация 3). */
+  --scrim: rgb(10 10 12 / 0.55);
   --water-a: rgb(255 255 255 / 0.26);
   --water-b: rgb(255 205 180 / 0.22);
   --water-g: rgb(255 255 255 / 0.55);
@@ -76,6 +77,7 @@
     --glow-a: rgb(245 83 29 / 0.18);
     --glow-b: rgb(34 211 238 / 0.1);
     --glow-c: rgb(180 120 198 / 0.12);
+    --scrim: rgb(4 4 6 / 0.6);
     --water-a: rgb(255 255 255 / 0.2);
     --water-b: rgb(245 83 29 / 0.38);
     --water-g: rgb(255 255 255 / 0.1);
@@ -245,15 +247,15 @@ a {
 }
 
 .layer--far {
-  translate: calc(var(--px) * -10px) calc(var(--py) * -10px);
+  translate: calc(var(--px) * -10px + var(--sy, 0) * 0.1px) calc(var(--py) * -10px + var(--sy, 0) * 0.06px);
 }
 
 .layer--mid {
-  translate: calc(var(--px) * -26px) calc(var(--py) * -22px);
+  translate: calc(var(--px) * -26px + var(--sy, 0) * 0.26px) calc(var(--py) * -22px + var(--sy, 0) * 0.16px);
 }
 
 .layer--near {
-  translate: calc(var(--px) * -54px) calc(var(--py) * -46px);
+  translate: calc(var(--px) * -54px + var(--sy, 0) * 0.54px) calc(var(--py) * -46px + var(--sy, 0) * 0.34px);
 }
 
 .backdrop__grid {
@@ -506,7 +508,7 @@ a {
   display: flex;
   align-items: center;
   gap: 28px;
-  height: 64px;
+  height: 52px;
 }
 
 .bar__nav {
@@ -697,7 +699,7 @@ a {
   gap: 10px;
   padding: 7px 14px 7px 12px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--surface);
   font-size: 14px;
   font-weight: 500;
@@ -708,7 +710,7 @@ a {
   position: relative;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius);
   background: var(--ok);
 }
 
@@ -980,7 +982,7 @@ html.motion .hero__in {
 
 .card__tags li {
   padding: 5px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
   font: 400 13px/1.2 var(--font-mono), monospace;
   color: var(--text);
@@ -1208,7 +1210,7 @@ html {
 
 ::-webkit-scrollbar-thumb {
   border: 3px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--accent) 45%, transparent) padding-box;
 }
 
@@ -1395,7 +1397,7 @@ html {
 .harness-cell {
   padding: var(--s4);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--bg) 55%, var(--surface-solid));
 }
 

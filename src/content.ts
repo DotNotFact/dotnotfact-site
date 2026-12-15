@@ -5,7 +5,7 @@
 
 export const person = {
   name: "Данила Побединский",
-  role: "senior ai fullstack developer",
+  role: "старший ИИ-инженер · fullstack",
   place: "Ессентуки, UTC+3 · удалённо",
   telegram: "dotnotfact",
   email: "apxauk@gmail.com",
