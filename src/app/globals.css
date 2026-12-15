@@ -24,9 +24,11 @@
   --glow-a: rgb(189 58 6 / 0.16);
   --glow-b: rgb(14 116 144 / 0.12);
   --glow-c: rgb(104 33 122 / 0.1);
-  /* Вода-стекло кнопок (структура kage #cards: radial-слои + mix-blend-mode) */
-  --water-a: rgb(255 255 255 / 0.4);
-  --water-b: rgb(255 205 180 / 0.32);
+  /* Вода-стекло кнопок (структура kage #cards: radial-слои + mix-blend-mode).
+     Альфы light снижены 15.12: пик хайлайта под белым текстом давал ~4.4:1
+     вместо AA 4.5 (ревью-итерация 3). */
+  --water-a: rgb(255 255 255 / 0.26);
+  --water-b: rgb(255 205 180 / 0.22);
   --water-g: rgb(255 255 255 / 0.55);
   --dot: rgb(16 16 16 / 0.1);
   /* Геометрия: маленький радиус (0.5rem), сетка 4px */
@@ -140,11 +142,12 @@ html {
 }
 
 /* Колонка страницы: margin 0 auto + max-width (требование владельца);
-   фон outside колонки даёт html. */
+   фон даёт html, а не body - иначе живой backdrop (fixed, z-index:-1)
+   рисовался бы под непрозрачным фоном колонки и давал edge-артефакты. */
 body {
   margin: 0 auto;
   max-width: calc(1200px + 2 * var(--gutter));
-  background: var(--bg);
+  background: transparent;
   color: var(--text);
   font: 400 18px/1.65 var(--font-body), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -210,7 +213,7 @@ a {
 }
 
 /* Органы управления и украшения не выделяются и не копируются */
-:is(button, .btn, .actions, .bar__name, .bar__nav, .pulse, .step__n, svg, img, .backdrop, summary) {
+:is(button, .btn, .actions, .bar__nav, .pulse, .step__n, svg, img, .backdrop, summary) {
   -webkit-user-select: none;
   user-select: none;
 }
@@ -505,17 +508,6 @@ a {
   height: 64px;
 }
 
-.bar__name {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-right: auto;
-  font: 700 15px/1 var(--font-display), sans-serif;
-  white-space: nowrap;
-  color: var(--ink);
-  text-decoration: none;
-}
-
 .bar__nav {
   display: flex;
   gap: 24px;
@@ -560,11 +552,6 @@ a {
 @media (max-width: 375px) {
   .bar__inner {
     gap: 12px;
-  }
-
-  .bar__name {
-    gap: 8px;
-    font-size: 13px;
   }
 
   .logo {
@@ -626,7 +613,8 @@ a {
     box-shadow 0.2s ease;
 }
 
-/* Вода: два радиальных слоя, blend screen, медленное дыхание */
+/* Вода: два радиальных слоя у углов (центр с текстом не осветляется -
+   контраст white-текста держится на базе градиента), blend screen, дыхание */
 .btn::before {
   content: "";
   position: absolute;
@@ -634,8 +622,8 @@ a {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(55% 75% at 28% 18%, var(--water-a), transparent 70%),
-    radial-gradient(60% 80% at 76% 88%, var(--water-b), transparent 72%);
+    radial-gradient(40% 50% at 10% 10%, var(--water-a), transparent 70%),
+    radial-gradient(45% 55% at 90% 90%, var(--water-b), transparent 72%);
   mix-blend-mode: screen;
   animation:
     water-swell 6.5s ease-in-out infinite alternate,
@@ -1194,7 +1182,7 @@ html.motion .hero__in {
   transition: rotate 0.4s ease;
 }
 
-.bar__name:hover .logo {
+.bar__brand:hover .logo {
   rotate: -8deg;
 }
 
