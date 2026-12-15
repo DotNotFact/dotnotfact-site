@@ -8,7 +8,8 @@
 }
 
 /* Стеклянный блок: одна форма на шапку, секции и кнопки.
-   Все блоки шапки одной высоты (align-items: stretch на .bar__inner). */
+   Все блоки шапки одной высоты (align-items: stretch на .bar__inner).
+   Тень слоистая (iPhone-стекло): островки «парят» над колонкой. */
 .bar__block,
 .glass {
   display: inline-flex;
@@ -20,6 +21,9 @@
   background: var(--surface);
   -webkit-backdrop-filter: var(--glass);
   backdrop-filter: var(--glass);
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent),
+    0 8px 24px -12px color-mix(in srgb, var(--ink) 22%, transparent);
 }
 
 /* Фолбэк стекла: без поддержки backdrop-filter блоки получают плотную подложку,
