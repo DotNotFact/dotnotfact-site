@@ -64,7 +64,19 @@ export function ScrollFX() {
     };
 
     // ── 3) Плавная прокрутка: цель + экспоненциальное сглаживание.
+    //
+    // Фикс 16.12 (владелец: «быстро скроллишь — лагает и на месте остаётся»):
+    // чистая экспонента с фиксированным TAU не успевает за быстрым колесом —
+    // цель убегает вперёд, позиция отстаёт, и на тяжёлой странице (кадры
+    // выпадают) прокрутка визуально встаёт. Два исправления:
+    //   (a) MAX_LEAD — цель не может опережать позицию дальше порога: при
+    //       быстром скролле позиция подтягивается жёстко, страница едет за
+    //       колесом; при медленном — остаётся мягкое экспоненциальное скольжение;
+    //   (b) параллакс троттлится до ~30 Гц (было: getBoundingClientRect по всем
+    //       слоям каждый кадр через scroll-событие — главная причина выпадения
+    //       кадров при прокрутке).
     const TAU = 0.085; // секунды: меньше - резче подход к цели, больше - мягкое скольжение
+    const MAX_LEAD = 260; // px: макс. опережение цели над позицией при быстром скролле
     let target = window.scrollY;
     let pos = window.scrollY;
     let glide = 0;
@@ -79,9 +91,18 @@ export function ScrollFX() {
       last = t;
       const k = 1 - Math.exp(-dt / TAU);
       pos += (target - pos) * k;
+      // Быстрый скролл: если цель убежала дальше MAX_LEAD, жёстко подтянуть
+      // позицию, чтобы страница не отставала от колеса.
+      const lead = target - pos;
+      if (Math.abs(lead) > MAX_LEAD) {
+        pos = target - Math.sign(lead) * MAX_LEAD;
+      }
       if (Math.abs(target - pos) < 0.5) {
         pos = target;
         if (window.scrollY !== Math.round(pos)) window.scrollTo({ top: pos, behavior: "instant" });
+        // Финальный параллакс после остановки сглаживания — в обход троттла,
+        // иначе слои могут остаться чуть смещёнными (scroll-событий больше не будет).
+        if (!parallaxRaf) parallaxRaf = requestAnimationFrame(parallax);
         return;
       }
       window.scrollTo({ top: pos, behavior: "instant" });
@@ -111,12 +132,20 @@ export function ScrollFX() {
 
     // Нативная прокрутка (скроллбар, клавиатура, тач): синхронизируем цель,
     // когда сглаживание не активно, плюс пересчёт параллакса.
+    // Параллакс троттлится до ~30 Гц: раньше он запускался на КАЖДОЕ scroll-
+    // событие (а при прокрутке колесом scrollTo дёргает scroll каждый кадр),
+    // и getBoundingClientRect по всем слоям ронял частоту кадров.
+    let lastParallax = 0;
     const onScroll = () => {
       if (!glide) {
         target = window.scrollY;
         pos = window.scrollY;
       }
-      if (!parallaxRaf) parallaxRaf = requestAnimationFrame(parallax);
+      const now = performance.now();
+      if (!parallaxRaf && now - lastParallax > 33) {
+        lastParallax = now;
+        parallaxRaf = requestAnimationFrame(parallax);
+      }
     };
 
     let wheelOn = false;
