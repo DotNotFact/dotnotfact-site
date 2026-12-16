@@ -1,6 +1,6 @@
 // English version of content.ts (same shape, same array lengths).
 
-import type { Direction, HarnessBlock, Icon, Layer, Package, Project, Story } from "@/content";
+import type { Direction, HarnessBlock, Layer, Package, Project, Story } from "@/content";
 
 export const person = {
   name: "Danila Pobedinsky",

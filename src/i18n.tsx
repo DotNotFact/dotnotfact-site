@@ -5,7 +5,7 @@
 // секций живёт в content.ts / content-en.ts и sections.ts / sections-en.ts;
 // здесь - только служебные строки интерфейса (кнопки, подсказки, aria).
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
 
 export type Lang = "ru" | "en";
 
@@ -131,33 +131,54 @@ export const LangContext = createContext<Ctx>({ lang: "ru", setLang: () => {}, u
 
 export const useLang = () => useContext(LangContext);
 
-export function LangProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("ru");
+// Язык - внешний стор: ?lang= > сохранённый > язык браузера > ru. Читаем его
+// через useSyncExternalStore (серверный снимок "ru" совпадает с SSR-разметкой),
+// а не через setState внутри эффекта. Ручное переключение пишет localStorage и
+// гасит ?lang= (иначе URL перебивал бы выбор пользователя при каждом рендере).
+const LANG_EVENT = "dnf-lang-change";
 
-  // Стартовый язык: ?lang= > сохранённый > язык браузера > ru.
+function getLangSnapshot(): Lang {
+  try {
+    const q = new URLSearchParams(window.location.search).get("lang");
+    if (q === "en" || q === "ru") return q;
+    const saved = localStorage.getItem("dnf-lang");
+    if (saved === "en" || saved === "ru") return saved;
+    if (navigator.language && !navigator.language.toLowerCase().startsWith("ru")) return "en";
+  } catch {
+    // приватный режим и т.п. - остаётся ru
+  }
+  return "ru";
+}
+
+function subscribeLang(onStoreChange: () => void): () => void {
+  window.addEventListener(LANG_EVENT, onStoreChange);
+  return () => window.removeEventListener(LANG_EVENT, onStoreChange);
+}
+
+export function LangProvider({ children }: { children: ReactNode }) {
+  const lang = useSyncExternalStore<Lang>(subscribeLang, getLangSnapshot, () => "ru");
+
+  // <html lang> держим в синхроне с выбранным языком (внешняя система - эффект).
   useEffect(() => {
-    let initial: Lang = "ru";
-    try {
-      const q = new URLSearchParams(window.location.search).get("lang");
-      const saved = localStorage.getItem("dnf-lang");
-      if (q === "en" || q === "ru") initial = q;
-      else if (saved === "en" || saved === "ru") initial = saved;
-      else if (navigator.language && !navigator.language.toLowerCase().startsWith("ru")) initial = "en";
-    } catch {
-      // приватный режим и т.п. - остаётся ru
-    }
-    setLangState(initial);
-    document.documentElement.lang = initial;
-  }, []);
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   const setLang = (l: Lang) => {
-    setLangState(l);
-    document.documentElement.lang = l;
     try {
       localStorage.setItem("dnf-lang", l);
     } catch {
       // без хранилища язык просто не запомнится
     }
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("lang")) {
+        url.searchParams.delete("lang");
+        window.history.replaceState(null, "", url.toString());
+      }
+    } catch {
+      // без истории URL остаётся как есть
+    }
+    window.dispatchEvent(new Event(LANG_EVENT));
   };
 
   return <LangContext.Provider value={{ lang, setLang, ui: uiDict[lang] }}>{children}</LangContext.Provider>;

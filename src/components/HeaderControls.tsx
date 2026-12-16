@@ -4,25 +4,31 @@
 // light/dark и переключатель языка ru/en. Тема запоминается в localStorage
 // (скрипт в layout.tsx применяет её до первой отрисовки - без мигания).
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useLang } from "@/i18n";
 
 type Theme = "light" | "dark";
 
+// Тема живёт в DOM-атрибуте data-theme (скрипт в layout.tsx ставит её до первой
+// отрисовки) + localStorage. Читаем её через useSyncExternalStore: серверный
+// снимок "dark" совпадает с SSR-разметкой, клиентский - с реальным атрибутом,
+// поэтому без гидратационного рассинхрона и без setState внутри эффекта.
+const THEME_EVENT = "dnf-theme-change";
+
+function getThemeSnapshot(): Theme {
+  const attr = document.documentElement.getAttribute("data-theme");
+  if (attr === "light" || attr === "dark") return attr;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function subscribeTheme(onStoreChange: () => void): () => void {
+  window.addEventListener(THEME_EVENT, onStoreChange);
+  return () => window.removeEventListener(THEME_EVENT, onStoreChange);
+}
+
 export function HeaderControls() {
   const { lang, setLang, ui } = useLang();
-  const [theme, setTheme] = useState<Theme>("dark");
-
-  useEffect(() => {
-    const attr = document.documentElement.getAttribute("data-theme");
-    const eff: Theme =
-      attr === "light" || attr === "dark"
-        ? attr
-        : window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
-    setTheme(eff);
-  }, []);
+  const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, () => "dark");
 
   const toggleTheme = () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
@@ -32,7 +38,7 @@ export function HeaderControls() {
     } catch {
       // без хранилища тема просто не запомнится
     }
-    setTheme(next);
+    window.dispatchEvent(new Event(THEME_EVENT));
   };
 
   return (
